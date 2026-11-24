@@ -10,6 +10,7 @@ import com.sololeveling.solofit.repository.ExerciseRepository;
 import org.springframework.transaction.annotation.Transactional;
 import com.sololeveling.solofit.dto.ExerciseRequest;
 import com.sololeveling.solofit.model.Exercise;
+import com.sololeveling.solofit.model.Template;
 
 @Service
 public class ExerciseService {
@@ -64,6 +65,20 @@ public class ExerciseService {
     exercise.setPrimaryMuscle(blankToNull(request.primaryMuscle()));
     exercise.setSecondaryMuscle(blankToNull(request.secondaryMuscle()));
     return mapper.toDto(repository.save(exercise));
+  }
+
+    /** Deletes an exercise and removes it from any templates that use it. */
+  @Transactional
+  public void delete(Integer id) {
+    Exercise exercise = repository
+        .findById(id)
+        .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+            org.springframework.http.HttpStatus.NOT_FOUND, "Exercise not found"));
+    // Template owns the template_exercises join table, so unlink from that side first
+    for (Template template : exercise.getTemplates()) {
+      template.getExercises().remove(exercise);
+    }
+    repository.delete(exercise);
   }
 
   /** Optional text fields: store null instead of empty strings. */

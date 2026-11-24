@@ -18,6 +18,7 @@ import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 
 @RestController
 @RequiredArgsConstructor
@@ -65,5 +66,12 @@ public class ExerciseController {
   @ResponseStatus(HttpStatus.CREATED)
   public ExerciseDto createExercise(@Valid @RequestBody ExerciseRequest request) {
     return service.create(request);
+  }
+
+  // DELETE /api/exercises/{id}
+  @DeleteMapping("/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void deleteExercise(@PathVariable Integer id) {
+    service.delete(id);
   }
 }
