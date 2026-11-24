@@ -7,6 +7,9 @@ import org.springframework.stereotype.Service;
 import com.sololeveling.solofit.dto.ExerciseDto;
 import com.sololeveling.solofit.mapper.ExerciseMapper;
 import com.sololeveling.solofit.repository.ExerciseRepository;
+import org.springframework.transaction.annotation.Transactional;
+import com.sololeveling.solofit.dto.ExerciseRequest;
+import com.sololeveling.solofit.model.Exercise;
 
 @Service
 public class ExerciseService {
@@ -47,5 +50,24 @@ public class ExerciseService {
     return repository.findBySecondaryMuscleContainingIgnoreCase(secondaryMuscle).stream()
             .map((mapper::toDto))
             .toList();
+  }
+  
+  /** Saves a new exercise and returns it with its generated id. */
+  @Transactional
+  public ExerciseDto create(ExerciseRequest request) {
+    Exercise exercise = new Exercise();
+    exercise.setName(request.name().trim());
+    exercise.setDescription(blankToNull(request.description()));
+    exercise.setImage(blankToNull(request.image()));
+    exercise.setVideo(blankToNull(request.video()));
+    exercise.setBodyPart(blankToNull(request.bodyPart()));
+    exercise.setPrimaryMuscle(blankToNull(request.primaryMuscle()));
+    exercise.setSecondaryMuscle(blankToNull(request.secondaryMuscle()));
+    return mapper.toDto(repository.save(exercise));
+  }
+
+  /** Optional text fields: store null instead of empty strings. */
+  private static String blankToNull(String value) {
+    return value == null || value.isBlank() ? null : value.trim();
   }
 }
