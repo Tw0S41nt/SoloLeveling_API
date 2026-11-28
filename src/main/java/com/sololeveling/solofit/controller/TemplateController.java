@@ -57,4 +57,10 @@ public class TemplateController {
       @PathVariable Integer id, @Valid @RequestBody TemplateRequest request) {
     return service.update(id, request);
   }
+  // GET /api/templates/allTemplates?user_id=1
+  @GetMapping("/allTemplates")
+  public List<TemplateDto> getAllTemplatesByUser(
+          @RequestParam(name = "user_id", required = false) Integer userId) {
+    return service.findAllByUserId(userId);
+  }
 }

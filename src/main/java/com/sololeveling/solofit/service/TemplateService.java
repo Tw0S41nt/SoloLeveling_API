@@ -92,4 +92,13 @@ public class TemplateService {
     template.getExercises().clear();
     template.getExercises().addAll(exercises);
   }
+  public List<TemplateDto> findAllByUserId(Integer userId) {
+    if (userId == null) {
+      return findAll();
+    }
+    return repository.findAll().stream()
+            .filter(template -> template.getUser() != null && userId.equals(template.getUser().getUserId()))
+            .map(mapper::toDto)
+            .toList();
+  }
 }
