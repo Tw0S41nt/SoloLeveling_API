@@ -13,6 +13,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import com.sololeveling.solofit.dto.ExerciseRequest;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 
 @RestController
 @RequiredArgsConstructor
@@ -54,4 +60,18 @@ public class ExerciseController {
     );
   }
 
+  
+  // POST /api/exercises
+  @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
+  public ExerciseDto createExercise(@Valid @RequestBody ExerciseRequest request) {
+    return service.create(request);
+  }
+
+  // DELETE /api/exercises/{id}
+  @DeleteMapping("/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void deleteExercise(@PathVariable Integer id) {
+    service.delete(id);
+  }
 }
